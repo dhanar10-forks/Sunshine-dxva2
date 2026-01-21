@@ -1,3 +1,7 @@
+# Sunshine-dxva2
+
+A fork of [LizardByte/Sunshine](https://github.com/LizardByte/Sunshine) that uses DXVA2 for QuickSync for older Intel hardware. Tested on Intel i5-4200M with Intel HD Graphics 4600. 
+
 <div align="center">
   <img src="sunshine.png" />
   <h1 align="center">Sunshine</h1>

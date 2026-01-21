@@ -33,6 +33,7 @@ extern "C" {
 #ifdef _WIN32
 extern "C" {
   #include <libavutil/hwcontext_d3d11va.h>
+  #include <libavutil/hwcontext_dxva2.h>
 }
 #endif
 
@@ -119,6 +120,7 @@ namespace video {
   }  // namespace qsv
 
   util::Either<avcodec_buffer_t, int> dxgi_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *);
+  util::Either<avcodec_buffer_t, int> qsv_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *);
   util::Either<avcodec_buffer_t, int> vaapi_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *);
   util::Either<avcodec_buffer_t, int> cuda_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *);
   util::Either<avcodec_buffer_t, int> vt_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *);
@@ -615,14 +617,14 @@ namespace video {
   encoder_t quicksync {
     "quicksync"sv,
     std::make_unique<encoder_platform_formats_avcodec>(
-      AV_HWDEVICE_TYPE_D3D11VA,
       AV_HWDEVICE_TYPE_QSV,
+      AV_HWDEVICE_TYPE_NONE,
       AV_PIX_FMT_QSV,
       AV_PIX_FMT_NV12,
       AV_PIX_FMT_P010,
       AV_PIX_FMT_VUYX,
       AV_PIX_FMT_XV30,
-      dxgi_init_avcodec_hardware_input_buffer
+      qsv_init_avcodec_hardware_input_buffer
     ),
     {
       // Common options
@@ -1632,7 +1634,7 @@ namespace video {
           frame_ctx->sw_format = sw_fmt;
           frame_ctx->height = ctx->height;
           frame_ctx->width = ctx->width;
-          frame_ctx->initial_pool_size = 0;
+          frame_ctx->initial_pool_size = 1;
 
           // Allow the hwdevice to modify hwframe context parameters
           encode_device->init_hwframes(frame_ctx);
@@ -2901,6 +2903,31 @@ namespace video {
 
     return ctx_buf;
   }
+
+  util::Either<avcodec_buffer_t, int> qsv_init_avcodec_hardware_input_buffer(platf::avcodec_encode_device_t *encode_device) {
+    avcodec_buffer_t hw_device_buf;
+    AVDictionary* dict = nullptr;
+
+    av_dict_set(&dict, "child_device_type", "dxva2", 0);
+
+    auto status = av_hwdevice_ctx_create(
+        &hw_device_buf,
+        AV_HWDEVICE_TYPE_QSV,
+        "qsv",
+        dict,
+        0
+    );
+
+    av_dict_free(&dict);
+ 
+    if (status < 0) {
+      char string[AV_ERROR_MAX_STRING_SIZE];
+      BOOST_LOG(error) << "Failed to create QSV hardware device context: "sv << av_make_error_string(string, AV_ERROR_MAX_STRING_SIZE, status);
+      return -1;
+    }
+
+    return hw_device_buf;
+  }
 #endif
 
   int start_capture_async(capture_thread_async_ctx_t &capture_thread_ctx) {
@@ -2942,6 +2969,7 @@ namespace video {
         return platf::mem_type_e::vaapi;
       case AV_HWDEVICE_TYPE_CUDA:
         return platf::mem_type_e::cuda;
+      case AV_HWDEVICE_TYPE_QSV:
       case AV_HWDEVICE_TYPE_NONE:
         return platf::mem_type_e::system;
       case AV_HWDEVICE_TYPE_VIDEOTOOLBOX:
