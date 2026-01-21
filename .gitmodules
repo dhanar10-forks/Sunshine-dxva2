@@ -8,8 +8,8 @@
 	branch = master
 [submodule "third-party/build-deps"]
 	path = third-party/build-deps
-	url = https://github.com/LizardByte/build-deps.git
-	branch = dist
+	url = https://github.com/dhanar10-forks/Sunshine-build-deps-dxva2.git
+	branch = v2025.924.154138+dxva2-dist
 [submodule "third-party/doxyconfig"]
 	path = third-party/doxyconfig
 	url = https://github.com/LizardByte/doxyconfig.git
