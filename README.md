@@ -1,6 +1,40 @@
 # Sunshine-dxva2
 
-A fork of [LizardByte/Sunshine](https://github.com/LizardByte/Sunshine) that uses DXVA2 for QuickSync for older Intel hardware. Tested on Intel i5-4200M with Intel HD Graphics 4600. 
+A fork of [LizardByte/Sunshine](https://github.com/LizardByte/Sunshine) that uses DXVA2 for QuickSync for older Intel hardware. Tested on Intel i5-4200M with Intel HD Graphics 4600.
+
+```bash
+# Run this in the MSYS2 MinGW64 shell
+
+# Install dependencies
+
+pacman -Syu
+
+pacman -S mingw-w64-x86_64-binutils mingw-w64-x86_64-openssl mingw-w64-x86_64-cmake mingw-w64-x86_64-toolchain mingw-w64-x86_64-opus mingw-w64-x86_64-x265 mingw-w64-x86_64-boost git mingw-w64-x86_64-make cmake make gcc
+
+pacman -S mingw-w64-x86_64-miniupnpc mingw-w64-x86_64-MinHook mingw-w64-x86_64-nodejs mingw-w64-x86_64-doxygen mingw-w64-x86_64-graphviz mingw-w64-x86_64-cppwinrt mingw-w64-x86_64-onevpl
+
+# Clone repo and init submodules
+
+git clone https://github.com/dhanar10-forks/Sunshine-dxva2.git
+
+cd Sunshine-dxva2
+
+git submodule update --init --recursive
+
+# Configure build
+
+mkdir -p build && cd build
+
+cmake -G"MinGW Makefiles" ..
+
+# Build
+
+mingw32-make
+
+cpack -G ZIP
+
+# Output: ./build/cpack_artifacts/Sunshine.zip
+```
 
 <div align="center">
   <img src="sunshine.png" />
